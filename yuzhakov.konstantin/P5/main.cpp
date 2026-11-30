@@ -27,7 +27,8 @@ int main()
   const point_t quadB2{2.0, -2.0};
   const point_t quadC2{-2.0, -2.0};
   const point_t quadD2{4.0, -8.0};
-  try {
+  try
+  {
     Rectangle rectangle1(rectangleMin1, rectangleMax1);
     Rectangle rectangle2(rectangleMin2, rectangleMax2);
     Polygon polygon1(polygonPoints1, polygonSize1);
@@ -35,28 +36,32 @@ int main()
     Complexquad quad1(quadA1, quadB1, quadC1, quadD1);
     Complexquad quad2(quadA2, quadB2, quadC2, quadD2);
     Shape* shapes[] = {
-      &rectangle1,
-      &rectangle2,
-      &polygon1,
-      &polygon2,
-      &quad1,
-      &quad2,
+        &rectangle1,
+        &rectangle2,
+        &polygon1,
+        &polygon2,
+        &quad1,
+        &quad2,
     };
     const size_t count = sizeof(shapes) / sizeof(shapes[0]);
     printShapes(std::cout, shapes, count);
     point_t point{0.0, 0.0};
     double ratio = 0.0;
-    if (!(std::cin >> point.x >> point.y >> ratio)) {
+    if (!(std::cin >> point.x >> point.y >> ratio))
+    {
       std::cerr << "Error: bad input\n";
       return inputError;
     }
-    if (!(ratio > 0.0)) {
+    if (!(ratio > 0.0))
+    {
       std::cerr << "Error: bad scale ratio\n";
       return inputError;
     }
     scaleAll(shapes, count, point, ratio);
     printShapes(std::cout, shapes, count);
-  } catch (const std::exception& e) {
+  }
+  catch (const std::exception& e)
+  {
     std::cerr << "Error: " << e.what() << '\n';
     return programError;
   }
