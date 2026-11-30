@@ -8,7 +8,8 @@
 double yuzhakov::getTotalArea(const Shape* const* shapes, const size_t count)
 {
   double total = 0.0;
-  for (size_t i = 0; i < count; ++i) {
+  for (size_t i = 0; i < count; ++i)
+  {
     total += shapes[i]->getArea();
   }
   return total;
@@ -16,13 +17,15 @@ double yuzhakov::getTotalArea(const Shape* const* shapes, const size_t count)
 
 yuzhakov::rectangle_t yuzhakov::getTotalFrame(const Shape* const* shapes, const size_t count)
 {
-  if ((shapes == nullptr) || (count == 0)) {
+  if ((shapes == nullptr) || (count == 0))
+  {
     throw std::invalid_argument("No shapes");
   }
   const rectangle_t first = shapes[0]->getFrameRect();
   point_t min = getMin(first);
   point_t max = getMax(first);
-  for (size_t i = 1; i < count; ++i) {
+  for (size_t i = 1; i < count; ++i)
+  {
     const rectangle_t frame = shapes[i]->getFrameRect();
     const point_t frameMin = getMin(frame);
     const point_t frameMax = getMax(frame);
@@ -49,7 +52,8 @@ void yuzhakov::scaleAt(Shape& shape, const point_t& point, const double ratio)
 void yuzhakov::scaleAll(Shape* const* shapes, const size_t count, const point_t& point, const double ratio)
 {
   checkRatio(ratio);
-  for (size_t i = 0; i < count; ++i) {
+  for (size_t i = 0; i < count; ++i)
+  {
     scaleAt(*shapes[i], point, ratio);
   }
 }
@@ -66,7 +70,8 @@ std::ostream& yuzhakov::printShapes(std::ostream& out, const Shape* const* shape
 {
   const int precision = 1;
   out << std::fixed << std::setprecision(precision);
-  for (size_t i = 0; i < count; ++i) {
+  for (size_t i = 0; i < count; ++i)
+  {
     out << shapes[i]->getArea() << ' ';
     printFrame(out, shapes[i]->getFrameRect());
     out << '\n';

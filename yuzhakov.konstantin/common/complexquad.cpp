@@ -3,9 +3,10 @@
 #include <stdexcept>
 #include "geometry.hpp"
 
-namespace {
-  bool isCrossing(const yuzhakov::point_t& a, const yuzhakov::point_t& b,
-      const yuzhakov::point_t& c, const yuzhakov::point_t& d)
+namespace
+{
+  bool isCrossing(
+      const yuzhakov::point_t& a, const yuzhakov::point_t& b, const yuzhakov::point_t& c, const yuzhakov::point_t& d)
   {
     const double side1 = yuzhakov::cross(a, b, c);
     const double side2 = yuzhakov::cross(a, b, d);
@@ -14,8 +15,8 @@ namespace {
     return ((side1 * side2) < 0.0) && ((side3 * side4) < 0.0);
   }
 
-  yuzhakov::point_t getCrossing(const yuzhakov::point_t& a, const yuzhakov::point_t& b,
-      const yuzhakov::point_t& c, const yuzhakov::point_t& d)
+  yuzhakov::point_t getCrossing(
+      const yuzhakov::point_t& a, const yuzhakov::point_t& b, const yuzhakov::point_t& c, const yuzhakov::point_t& d)
   {
     const double side1 = yuzhakov::cross(c, d, a);
     const double side2 = yuzhakov::cross(c, d, b);
@@ -30,7 +31,8 @@ yuzhakov::Complexquad::Complexquad(const point_t& a, const point_t& b, const poi
   c_(c),
   d_(d)
 {
-  if (!isCrossing(a, b, c, d)) {
+  if (!isCrossing(a, b, c, d))
+  {
     throw std::invalid_argument("Complexquad: AB and CD must cross");
   }
 }

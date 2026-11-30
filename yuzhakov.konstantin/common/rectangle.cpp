@@ -6,7 +6,8 @@ yuzhakov::Rectangle::Rectangle(const point_t& min, const point_t& max):
   min_(min),
   max_(max)
 {
-  if ((min.x >= max.x) || (min.y >= max.y)) {
+  if ((min.x >= max.x) || (min.y >= max.y))
+  {
     throw std::invalid_argument("Rectangle: bad corners");
   }
 }

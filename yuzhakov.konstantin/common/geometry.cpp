@@ -3,7 +3,8 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace {
+namespace
+{
   const double half = 0.5;
 }
 
@@ -21,7 +22,8 @@ yuzhakov::point_t yuzhakov::scalePoint(const point_t& point, const point_t& cent
 
 void yuzhakov::checkRatio(const double ratio)
 {
-  if (!(ratio > 0.0)) {
+  if (!(ratio > 0.0))
+  {
     throw std::invalid_argument("Bad scale ratio");
   }
 }
@@ -60,12 +62,14 @@ yuzhakov::point_t yuzhakov::getMax(const rectangle_t& frame)
 
 yuzhakov::rectangle_t yuzhakov::getFrame(const point_t* points, const size_t count)
 {
-  if ((points == nullptr) || (count == 0)) {
+  if ((points == nullptr) || (count == 0))
+  {
     throw std::invalid_argument("No points");
   }
   point_t min = points[0];
   point_t max = points[0];
-  for (size_t i = 1; i < count; ++i) {
+  for (size_t i = 1; i < count; ++i)
+  {
     min.x = std::min(min.x, points[i].x);
     min.y = std::min(min.y, points[i].y);
     max.x = std::max(max.x, points[i].x);

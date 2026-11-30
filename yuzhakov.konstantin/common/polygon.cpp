@@ -21,14 +21,17 @@ yuzhakov::Polygon::Polygon(const point_t* points, const size_t count):
   size_(count)
 {
   const size_t minSize = 3;
-  if ((points == nullptr) || (count < minSize)) {
+  if ((points == nullptr) || (count < minSize))
+  {
     throw std::invalid_argument("Polygon: need 3 or more points");
   }
   points_ = new point_t[count];
-  for (size_t i = 0; i < count; ++i) {
+  for (size_t i = 0; i < count; ++i)
+  {
     points_[i] = points[i];
   }
-  if (getSignedArea() == 0.0) {
+  if (getSignedArea() == 0.0)
+  {
     delete[] points_;
     throw std::invalid_argument("Polygon: zero area");
   }
@@ -41,7 +44,8 @@ yuzhakov::Polygon::~Polygon()
 
 yuzhakov::Polygon& yuzhakov::Polygon::operator=(const Polygon& other)
 {
-  if (this != &other) {
+  if (this != &other)
+  {
     Polygon copy(other);
     swap(copy);
   }
@@ -50,7 +54,8 @@ yuzhakov::Polygon& yuzhakov::Polygon::operator=(const Polygon& other)
 
 yuzhakov::Polygon& yuzhakov::Polygon::operator=(Polygon&& other) noexcept
 {
-  if (this != &other) {
+  if (this != &other)
+  {
     Polygon copy(std::move(other));
     swap(copy);
   }
@@ -75,7 +80,8 @@ void yuzhakov::Polygon::move(const point_t& point)
 
 void yuzhakov::Polygon::move(const double dx, const double dy)
 {
-  for (size_t i = 0; i < size_; ++i) {
+  for (size_t i = 0; i < size_; ++i)
+  {
     points_[i] = shift(points_[i], dx, dy);
   }
 }
@@ -84,7 +90,8 @@ void yuzhakov::Polygon::scale(const double ratio)
 {
   checkRatio(ratio);
   const point_t center = getCenter();
-  for (size_t i = 0; i < size_; ++i) {
+  for (size_t i = 0; i < size_; ++i)
+  {
     points_[i] = scalePoint(points_[i], center, ratio);
   }
 }
@@ -93,7 +100,8 @@ double yuzhakov::Polygon::getSignedArea() const
 {
   const double half = 0.5;
   double sum = 0.0;
-  for (size_t i = 0; i < size_; ++i) {
+  for (size_t i = 0; i < size_; ++i)
+  {
     const point_t& current = points_[i];
     const point_t& next = points_[(i + 1) % size_];
     sum += (current.x * next.y) - (next.x * current.y);
@@ -107,7 +115,8 @@ yuzhakov::point_t yuzhakov::Polygon::getCenter() const
   const point_t& origin = points_[0];
   double sumX = 0.0;
   double sumY = 0.0;
-  for (size_t i = 0; i < size_; ++i) {
+  for (size_t i = 0; i < size_; ++i)
+  {
     const point_t& current = points_[i];
     const point_t& next = points_[(i + 1) % size_];
     const double product = cross(origin, current, next);
