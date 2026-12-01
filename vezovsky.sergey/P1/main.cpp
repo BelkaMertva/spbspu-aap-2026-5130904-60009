@@ -1,5 +1,6 @@
 #include <iostream>
 #include <limits>
+#include <cstddef>
 namespace vezovsky {
 
   constexpr int success = 0;
@@ -12,9 +13,9 @@ namespace vezovsky {
     int prev = 0;
     int prevprev = 0;
 
-    int count = 0;
+    size_t count = 0;
     int sum = 0;
-    int increase = 0;
+    size_T increase = 0;
 
     while (std::cin >> current && current != 0) {
       if (count == std::numeric_limits< int >::max()) {
