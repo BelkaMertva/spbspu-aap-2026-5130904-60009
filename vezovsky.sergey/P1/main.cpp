@@ -15,7 +15,7 @@ namespace vezovsky {
 
     size_t count = 0;
     int sum = 0;
-    size_T increase = 0;
+    size_t increase = 0;
 
     while (std::cin >> current && current != 0) {
       if (count == std::numeric_limits< int >::max()) {
