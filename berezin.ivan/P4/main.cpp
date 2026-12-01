@@ -70,7 +70,7 @@ berezin::ErrorCode berezin::readLine(std::istream& input, char*& line)
     length++;
   }
 
-  if (input.bad() || (!input && !input.eof()) || (input.eof() && (length == 0)))
+  if (!input)
   {
     return ErrorCode::input_error;
   }
@@ -84,7 +84,7 @@ int berezin::hasRepeatedDigit(const char* str) noexcept
   for (std::size_t i = 0; str[i] != null_char; i++)
   {
     const unsigned char symbol = static_cast< unsigned char >(str[i]);
-    if ((symbol >= '0') && (symbol <= '9') && (std::isdigit(symbol) != 0))
+    if (std::isdigit(symbol) != 0)
     {
       const unsigned int bit = 1u << (symbol - '0');
       if ((digits & bit) != 0)
