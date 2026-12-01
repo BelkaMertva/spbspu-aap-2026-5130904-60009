@@ -7,6 +7,8 @@
 
 namespace yuzhakov {
   const size_t max_size = 10000;
+  const int fixedMode = 1;
+  const int dynamicMode = 2;
 
   bool number(const char *str);
   bool read(std::istream &in, int *a, size_t n);
@@ -15,7 +17,15 @@ namespace yuzhakov {
   void increase(int *a, size_t rows, size_t cols);
   void printMatrix(std::ostream &out, const int *a, size_t rows, size_t cols);
   void solve(int *a, size_t rows, size_t cols, std::ostream &out);
+  bool process(std::istream &in, int *a, size_t rows, size_t cols, std::ostream &out);
   bool run(int mode, std::istream &in, std::ostream &out);
+}
+
+namespace {
+  const int expectedArguments = 4;
+  const int success = 0;
+  const int argumentsError = 1;
+  const int processingError = 2;
 }
 
 bool yuzhakov::number(const char *const str)
@@ -37,6 +47,10 @@ bool yuzhakov::read(std::istream &in, int *const a, size_t n)
     if (!(in >> a[i])) {
       return false;
     }
+  }
+  char extra = '\0';
+  if (in >> extra) {
+    return false;
   }
   return true;
 }
@@ -101,6 +115,15 @@ void yuzhakov::solve(int *const a, size_t rows, size_t cols, std::ostream &out)
   printMatrix(out, a, rows, cols);
 }
 
+bool yuzhakov::process(std::istream &in, int *const a, size_t rows, size_t cols, std::ostream &out)
+{
+  if (!read(in, a, rows * cols)) {
+    return false;
+  }
+  solve(a, rows, cols, out);
+  return true;
+}
+
 bool yuzhakov::run(int mode, std::istream &in, std::ostream &out)
 {
   long long r = 0;
@@ -114,76 +137,69 @@ bool yuzhakov::run(int mode, std::istream &in, std::ostream &out)
     return false;
   }
   size_t const n = rows * cols;
-  if (mode == 1) {
+  if (mode == fixedMode) {
     if (n > max_size) {
       return false;
     }
     int a[max_size] = {};
-    if (!read(in, a, n)) {
-      return false;
-    }
-    solve(a, rows, cols, out);
-    return true;
+    return process(in, a, rows, cols, out);
   }
   int *const a = new int[n];
-  if (!read(in, a, n)) {
-    delete[] a;
-    return false;
-  }
+  bool result = false;
   try {
-    solve(a, rows, cols, out);
+    result = process(in, a, rows, cols, out);
   } catch (...) {
     delete[] a;
     throw;
   }
   delete[] a;
-  return true;
+  return result;
 }
 
 int main(int argc, char *const *const argv)
 {
-  if (argc < 4) {
+  if (argc < expectedArguments) {
     std::cerr << "not enough arguments\n";
-    return 1;
+    return argumentsError;
   }
-  if (argc > 4) {
+  if (argc > expectedArguments) {
     std::cerr << "too many arguments\n";
-    return 1;
+    return argumentsError;
   }
   if (!yuzhakov::number(argv[1])) {
     std::cerr << "not a number\n";
-    return 1;
-  }
-  if (argv[1][1] != '\0' || (argv[1][0] != '1' && argv[1][0] != '2')) {
-    std::cerr << "out of range\n";
-    return 1;
+    return argumentsError;
   }
   int const mode = argv[1][0] - '0';
+  if (argv[1][1] != '\0' || (mode != yuzhakov::fixedMode && mode != yuzhakov::dynamicMode)) {
+    std::cerr << "out of range\n";
+    return argumentsError;
+  }
   std::ifstream input{argv[2]};
   if (!input) {
     std::cerr << "error open input\n";
-    return 1;
+    return argumentsError;
   }
   std::ofstream output{argv[3]};
   if (!output) {
     std::cerr << "error open output\n";
-    return 1;
+    return argumentsError;
   }
   try {
     if (!yuzhakov::run(mode, input, output)) {
       std::cerr << "error read matrix\n";
-      return 2;
+      return processingError;
     }
   } catch (const std::overflow_error &e) {
     std::cerr << e.what() << '\n';
-    return 2;
+    return processingError;
   } catch (const std::exception &) {
     std::cerr << "not enough memory\n";
-    return 2;
+    return processingError;
   }
   if (!output) {
     std::cerr << "error write\n";
-    return 2;
+    return processingError;
   }
-  return 0;
+  return success;
 }
