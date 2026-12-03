@@ -5,14 +5,20 @@
 #include <stdexcept>
 
 namespace yuzhakov {
+  constexpr int success = 0;
+  constexpr int failure = 1;
+  constexpr size_t initial_capacity = 32;
+  constexpr char second_string[] = "abc ef";
+
   char *readLine(std::istream &in, size_t *length);
   char *commonSymbols(char *result, const char *first, const char *second) noexcept;
-  int hasEqualAdjacent(const char *str) noexcept;
+  int hasEqualAdjacent(const char *text) noexcept;
+  int process(std::istream &in, std::ostream &out, std::ostream &err);
 }
 
 char *yuzhakov::readLine(std::istream &in, size_t *const length)
 {
-  size_t capacity = 32;
+  size_t capacity = initial_capacity;
   size_t size = 0;
   char *buffer = new char[capacity];
   try {
@@ -37,8 +43,8 @@ char *yuzhakov::readLine(std::istream &in, size_t *const length)
       }
       buffer[size++] = symbol;
     }
-    if (in.bad() || (in.fail() && !in.eof())) {
-      throw std::runtime_error("error read");
+    if (!in) {
+      throw std::runtime_error("input error");
     }
     buffer[size] = '\0';
     *length = size;
@@ -53,53 +59,63 @@ char *yuzhakov::commonSymbols(char *const result, const char *const first, const
 {
   size_t position = 0;
   for (size_t i = 0; first[i] != '\0'; ++i) {
+    bool common = false;
     for (size_t j = 0; second[j] != '\0'; ++j) {
       if (first[i] == second[j]) {
-        result[position++] = first[i];
+        common = true;
         break;
       }
+    }
+    for (size_t k = 0; common && k < position; ++k) {
+      if (result[k] == first[i]) {
+        common = false;
+      }
+    }
+    if (common) {
+      result[position++] = first[i];
     }
   }
   result[position] = '\0';
   return result;
 }
 
-int yuzhakov::hasEqualAdjacent(const char *const str) noexcept
+int yuzhakov::hasEqualAdjacent(const char *const text) noexcept
 {
-  for (size_t i = 0; str[i] != '\0'; ++i) {
-    if (str[i] == str[i + 1]) {
+  for (size_t i = 0; text[i] != '\0'; ++i) {
+    if (text[i] == text[i + 1]) {
       return 1;
     }
   }
   return 0;
 }
 
-int main()
+int yuzhakov::process(std::istream &in, std::ostream &out, std::ostream &err)
 {
-  char *source = nullptr;
+  const char *source = nullptr;
   char *result = nullptr;
   try {
     size_t length = 0;
-    source = yuzhakov::readLine(std::cin, &length);
-
-    const char *const second = "abc ef";
+    source = readLine(in, &length);
     result = new char[length + 1];
-
-    yuzhakov::commonSymbols(result, source, second);
-    int const adjacent = yuzhakov::hasEqualAdjacent(source);
-
-    std::cout << result << '\n' << adjacent << '\n';
-    std::cout.flush();
-    if (!std::cout) {
-      throw std::runtime_error("error write");
+    commonSymbols(result, source, second_string);
+    int const adjacent = hasEqualAdjacent(source);
+    out << result << '\n' << adjacent << '\n';
+    out.flush();
+    if (!out) {
+      throw std::runtime_error("output error");
     }
-  } catch (const std::exception &e) {
+  } catch (const std::exception &error) {
     delete[] result;
     delete[] source;
-    std::cerr << e.what() << '\n';
-    return 1;
+    err << error.what() << '\n';
+    return failure;
   }
   delete[] result;
   delete[] source;
-  return 0;
+  return success;
+}
+
+int main()
+{
+  return yuzhakov::process(std::cin, std::cout, std::cerr);
 }
