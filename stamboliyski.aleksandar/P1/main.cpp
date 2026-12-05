@@ -106,6 +106,7 @@ int main()
   catch (const std::logic_error &e)
   {
     std::cerr << "Overflow error\n";
+    return logic_err;
   }
   std::cout << task_six_longest << "\n";
   std::cout << task_sixteen_count << "\n";
