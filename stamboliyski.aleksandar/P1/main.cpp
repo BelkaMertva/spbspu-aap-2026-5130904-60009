@@ -96,19 +96,23 @@ int main()
     std::cerr << "Invalid Input / logic error\n";
     return logic_err;
   }
-  try
-  {
-    if (err_one != 0 || err_two != 0)
-    {
-      throw std::logic_error("Overflow error");
-    }
-  }
-  catch (const std::logic_error &e)
+  if (err_one != 0)
   {
     std::cerr << "Overflow error\n";
     return logic_err;
   }
-  std::cout << task_six_longest << "\n";
-  std::cout << task_sixteen_count << "\n";
+  else
+  {
+    std::cout << task_six_longest << "\n";
+  }
+  if (err_two != 0)
+  {
+    std::cerr << "Overflow error\n";
+    return logic_err;
+  }
+  else
+  {
+    std::cout << task_sixteen_count << "\n";
+  }
   return 0;
 }
