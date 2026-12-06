@@ -8,6 +8,7 @@ namespace safarbekov
 {
   constexpr int exit_success = 0;
   constexpr int exit_memory_error = 1;
+  constexpr int exit_empty_input = 1;
 
   constexpr char null_terminator = '\0';
   constexpr char line_end = '\n';
@@ -162,6 +163,12 @@ int main()
   {
     std::cerr << "Not enough memory" << std::endl;
     return safarbekov::exit_memory_error;
+  }
+  
+  if(input.size() == 0)
+  {
+    std::cerr << "Input is empty" << std::endl;
+    return safarbekov::exit_empty_input;
   }
 
   char* const output = static_cast< char* >(std::malloc(input.size() + 1));
