@@ -164,7 +164,7 @@ int main()
     std::cerr << "Not enough memory" << std::endl;
     return safarbekov::exit_memory_error;
   }
-  
+ 
   if(input.size() == 0)
   {
     std::cerr << "Input is empty" << std::endl;
