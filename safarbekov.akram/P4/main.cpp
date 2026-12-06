@@ -3,160 +3,122 @@
 #include <cstdlib>
 #include <iostream>
 #include <limits>
-#include <stdexcept>
 
 namespace safarbekov
 {
   constexpr int exit_success = 0;
   constexpr int exit_memory_error = 1;
 
+  constexpr char null_terminator = '\0';
+  constexpr char line_end = '\n';
+  constexpr int result_true = 1;
+  constexpr int result_false = 0;
+  constexpr std::size_t initial_capacity = 16;
+  constexpr std::size_t alphabet_size = std::numeric_limits< unsigned char >::max() + 1;
+
   class CharBuffer
   {
   public:
-    CharBuffer(CharBuffer&& other) noexcept;
+    CharBuffer();
     CharBuffer(const CharBuffer&) = delete;
-    explicit CharBuffer(std::size_t capacity);
+    CharBuffer& operator=(const CharBuffer&) = delete;
     ~CharBuffer();
 
-    CharBuffer& operator=(const CharBuffer&) = delete;
-    CharBuffer& operator=(CharBuffer&&) = delete;
-
-    char* getData();
-    const char* getData() const;
-    std::size_t getCapacity() const;
-    void swap(CharBuffer& other) noexcept;
+    bool push(char symbol);
+    const char* data() const;
+    std::size_t size() const;
 
   private:
+    bool grow();
+
     char* data_;
+    std::size_t size_;
     std::size_t capacity_;
   };
 
-  CharBuffer readLine(std::istream& in);
-  std::size_t getLength(const char* source);
-  std::size_t removeLatinLetters(const char* source, char* destination);
+  bool readLine(std::istream& in, CharBuffer& buffer);
+  char* removeLatinLetters(char* destination, const char* source);
   int hasRepeatedSymbols(const char* source);
-
-  namespace
-  {
-    constexpr char null_terminator = '\0';
-    constexpr char line_end = '\n';
-    constexpr int result_true = 1;
-    constexpr int result_false = 0;
-    constexpr std::size_t initial_capacity = 16;
-    constexpr std::size_t growth_factor = 2;
-    constexpr std::size_t alphabet_size = static_cast< std::size_t >(std::numeric_limits< unsigned char >::max()) + 1;
-
-    void growBuffer(CharBuffer& buffer, const std::size_t length)
-    {
-      if (buffer.getCapacity() > std::numeric_limits< std::size_t >::max() / growth_factor)
-      {
-        throw std::runtime_error("line is too long");
-      }
-
-      CharBuffer bigger(buffer.getCapacity() * growth_factor);
-
-      for (std::size_t i = 0; i < length; ++i)
-      {
-        bigger.getData()[i] = buffer.getData()[i];
-      }
-
-      buffer.swap(bigger);
-    }
-  }
 }
 
-safarbekov::CharBuffer::CharBuffer(CharBuffer&& other) noexcept:
-  data_(other.data_),
-  capacity_(other.capacity_)
-{
-  other.data_ = nullptr;
-  other.capacity_ = 0;
-}
-
-safarbekov::CharBuffer::CharBuffer(const std::size_t capacity):
-  data_(static_cast< char* >(std::malloc(capacity))),
-  capacity_(capacity)
-{
-  if (data_ == nullptr)
-  {
-    throw std::runtime_error("not enough memory");
-  }
-}
+safarbekov::CharBuffer::CharBuffer():
+  data_(nullptr),
+  size_(0),
+  capacity_(0)
+{}
 
 safarbekov::CharBuffer::~CharBuffer()
 {
   std::free(data_);
 }
 
-char* safarbekov::CharBuffer::getData()
+bool safarbekov::CharBuffer::grow()
 {
-  return data_;
+  const std::size_t new_capacity = (capacity_ == 0) ? initial_capacity : capacity_ * 2;
+  if (new_capacity < capacity_)
+  {
+    return false;
+  }
+
+  char* const new_data = static_cast< char* >(std::malloc(new_capacity));
+  if (new_data == nullptr)
+  {
+    return false;
+  }
+
+  for (std::size_t i = 0; i < size_; ++i)
+  {
+    new_data[i] = data_[i];
+  }
+
+  std::free(data_);
+  data_ = new_data;
+  capacity_ = new_capacity;
+  return true;
 }
 
-const char* safarbekov::CharBuffer::getData() const
+bool safarbekov::CharBuffer::push(const char symbol)
 {
-  return data_;
+  if (size_ + 1 >= capacity_ && !grow())
+  {
+    return false;
+  }
+
+  data_[size_] = symbol;
+  ++size_;
+  data_[size_] = null_terminator;
+  return true;
 }
 
-std::size_t safarbekov::CharBuffer::getCapacity() const
+const char* safarbekov::CharBuffer::data() const
 {
-  return capacity_;
+  return (size_ == 0) ? "" : data_;
 }
 
-void safarbekov::CharBuffer::swap(CharBuffer& other) noexcept
+std::size_t safarbekov::CharBuffer::size() const
 {
-  char* const old_data = data_;
-  const std::size_t old_capacity = capacity_;
-
-  data_ = other.data_;
-  capacity_ = other.capacity_;
-
-  other.data_ = old_data;
-  other.capacity_ = old_capacity;
+  return size_;
 }
 
-safarbekov::CharBuffer safarbekov::readLine(std::istream& in)
+bool safarbekov::readLine(std::istream& in, CharBuffer& buffer)
 {
-  CharBuffer buffer(initial_capacity);
-  std::size_t length = 0;
   char symbol = null_terminator;
-  bool has_input = false;
+  in >> std::noskipws;
 
-  while (in.get(symbol) && symbol != line_end)
+  while (in >> symbol && symbol != line_end)
   {
-    has_input = true;
-
-    if (length + 1 >= buffer.getCapacity())
+    if (!buffer.push(symbol))
     {
-      growBuffer(buffer, length);
+      in >> std::skipws;
+      return false;
     }
-
-    buffer.getData()[length] = symbol;
-    ++length;
   }
 
-  if (!has_input && in.eof())
-  {
-    throw std::runtime_error("input is empty");
-  }
-
-  buffer.getData()[length] = null_terminator;
-  return buffer;
+  in >> std::skipws;
+  return true;
 }
 
-std::size_t safarbekov::getLength(const char* const source)
-{
-  std::size_t length = 0;
-
-  while (source[length] != null_terminator)
-  {
-    ++length;
-  }
-
-  return length;
-}
-
-std::size_t safarbekov::removeLatinLetters(const char* const source, char* const destination)
+char* safarbekov::removeLatinLetters(char* const destination, const char* const source)
 {
   std::size_t length = 0;
 
@@ -170,7 +132,7 @@ std::size_t safarbekov::removeLatinLetters(const char* const source, char* const
   }
 
   destination[length] = null_terminator;
-  return length;
+  return destination;
 }
 
 int safarbekov::hasRepeatedSymbols(const char* const source)
@@ -194,21 +156,27 @@ int safarbekov::hasRepeatedSymbols(const char* const source)
 
 int main()
 {
-  try
-  {
-    const safarbekov::CharBuffer input = safarbekov::readLine(std::cin);
-    safarbekov::CharBuffer output(safarbekov::getLength(input.getData()) + 1);
+  safarbekov::CharBuffer input;
 
-    safarbekov::removeLatinLetters(input.getData(), output.getData());
-
-    std::cout << output.getData() << std::endl;
-    std::cout << safarbekov::hasRepeatedSymbols(input.getData()) << std::endl;
-  }
-  catch (const std::exception& error)
+  if (!safarbekov::readLine(std::cin, input))
   {
-    std::cerr << "error: " << error.what() << std::endl;
+    std::cerr << "Not enough memory" << std::endl;
     return safarbekov::exit_memory_error;
   }
 
+  char* const output = static_cast< char* >(std::malloc(input.size() + 1));
+
+  if (output == nullptr)
+  {
+    std::cerr << "Not enough memory" << std::endl;
+    return safarbekov::exit_memory_error;
+  }
+
+  safarbekov::removeLatinLetters(output, input.data());
+
+  std::cout << output << std::endl;
+  std::cout << safarbekov::hasRepeatedSymbols(input.data()) << std::endl;
+
+  std::free(output);
   return safarbekov::exit_success;
 }
