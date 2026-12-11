@@ -3,8 +3,10 @@
 
 #include "shape.hpp"
 
-namespace yuzhakov {
-  class Rectangle: public Shape {
+namespace yuzhakov
+{
+  class Rectangle: public Shape
+  {
   public:
     Rectangle(const point_t& min, const point_t& max);
     double getArea() const override;

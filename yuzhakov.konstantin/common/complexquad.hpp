@@ -3,8 +3,10 @@
 
 #include "shape.hpp"
 
-namespace yuzhakov {
-  class Complexquad: public Shape {
+namespace yuzhakov
+{
+  class Complexquad: public Shape
+  {
   public:
     Complexquad(const point_t& a, const point_t& b, const point_t& c, const point_t& d);
     double getArea() const override;

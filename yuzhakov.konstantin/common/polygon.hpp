@@ -4,8 +4,10 @@
 #include <cstddef>
 #include "shape.hpp"
 
-namespace yuzhakov {
-  class Polygon: public Shape {
+namespace yuzhakov
+{
+  class Polygon: public Shape
+  {
   public:
     Polygon(const Polygon& other);
     Polygon(Polygon&& other) noexcept;

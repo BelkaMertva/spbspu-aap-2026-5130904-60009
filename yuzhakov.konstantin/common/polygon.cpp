@@ -113,18 +113,18 @@ yuzhakov::point_t yuzhakov::Polygon::getCenter() const
 {
   const double centroidFactor = 6.0;
   const point_t& origin = points_[0];
-  double sumX = 0.0;
-  double sumY = 0.0;
+  double sum_x = 0.0;
+  double sum_y = 0.0;
   for (size_t i = 0; i < size_; ++i)
   {
     const point_t& current = points_[i];
     const point_t& next = points_[(i + 1) % size_];
     const double product = cross(origin, current, next);
-    sumX += ((current.x - origin.x) + (next.x - origin.x)) * product;
-    sumY += ((current.y - origin.y) + (next.y - origin.y)) * product;
+    sum_x += ((current.x - origin.x) + (next.x - origin.x)) * product;
+    sum_y += ((current.y - origin.y) + (next.y - origin.y)) * product;
   }
   const double divisor = centroidFactor * getSignedArea();
-  return point_t{origin.x + (sumX / divisor), origin.y + (sumY / divisor)};
+  return point_t{origin.x + (sum_x / divisor), origin.y + (sum_y / divisor)};
 }
 
 void yuzhakov::Polygon::swap(Polygon& other) noexcept

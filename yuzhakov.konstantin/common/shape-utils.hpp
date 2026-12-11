@@ -5,7 +5,8 @@
 #include <iosfwd>
 #include "shape.hpp"
 
-namespace yuzhakov {
+namespace yuzhakov
+{
   double getTotalArea(const Shape* const* shapes, size_t count);
   rectangle_t getTotalFrame(const Shape* const* shapes, size_t count);
   void scaleAt(Shape& shape, const point_t& point, double ratio);

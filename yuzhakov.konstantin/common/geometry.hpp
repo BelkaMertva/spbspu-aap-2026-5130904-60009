@@ -4,7 +4,8 @@
 #include <cstddef>
 #include "base-types.hpp"
 
-namespace yuzhakov {
+namespace yuzhakov
+{
   point_t shift(const point_t& point, double dx, double dy);
   point_t scalePoint(const point_t& point, const point_t& center, double ratio);
   void checkRatio(double ratio);

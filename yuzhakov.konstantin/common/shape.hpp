@@ -3,8 +3,10 @@
 
 #include "base-types.hpp"
 
-namespace yuzhakov {
-  class Shape {
+namespace yuzhakov
+{
+  class Shape
+  {
   public:
     virtual ~Shape() = default;
     virtual double getArea() const = 0;
