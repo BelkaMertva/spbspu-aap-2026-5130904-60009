@@ -3,7 +3,35 @@
 #include <iomanip>
 #include <ostream>
 #include <stdexcept>
+#include "composite-shape.hpp"
 #include "geometry.hpp"
+
+namespace
+{
+  yuzhakov::rectangle_t joinFrames(const yuzhakov::rectangle_t& left, const yuzhakov::rectangle_t& right)
+  {
+    const yuzhakov::point_t leftMin = yuzhakov::getMin(left);
+    const yuzhakov::point_t leftMax = yuzhakov::getMax(left);
+    const yuzhakov::point_t rightMin = yuzhakov::getMin(right);
+    const yuzhakov::point_t rightMax = yuzhakov::getMax(right);
+    const yuzhakov::point_t min{std::min(leftMin.x, rightMin.x), std::min(leftMin.y, rightMin.y)};
+    const yuzhakov::point_t max{std::max(leftMax.x, rightMax.x), std::max(leftMax.y, rightMax.y)};
+    return yuzhakov::makeFrame(min, max);
+  }
+
+  void setPrecision(std::ostream& out)
+  {
+    const int precision = 1;
+    out << std::fixed << std::setprecision(precision);
+  }
+
+  void printLine(std::ostream& out, const double area, const yuzhakov::rectangle_t& frame)
+  {
+    out << area << ' ';
+    yuzhakov::printFrame(out, frame);
+    out << '\n';
+  }
+}
 
 double yuzhakov::getTotalArea(const Shape* const* shapes, const size_t count)
 {
@@ -15,26 +43,38 @@ double yuzhakov::getTotalArea(const Shape* const* shapes, const size_t count)
   return total;
 }
 
+double yuzhakov::getTotalArea(const CompositeShape& shapes)
+{
+  double total = 0.0;
+  for (size_t i = 0; i < shapes.size(); ++i)
+  {
+    total += shapes.get(i).getArea();
+  }
+  return total;
+}
+
 yuzhakov::rectangle_t yuzhakov::getTotalFrame(const Shape* const* shapes, const size_t count)
 {
   if ((shapes == nullptr) || (count == 0))
   {
     throw std::invalid_argument("No shapes");
   }
-  const rectangle_t first = shapes[0]->getFrameRect();
-  point_t min = getMin(first);
-  point_t max = getMax(first);
+  rectangle_t total = shapes[0]->getFrameRect();
   for (size_t i = 1; i < count; ++i)
   {
-    const rectangle_t frame = shapes[i]->getFrameRect();
-    const point_t frameMin = getMin(frame);
-    const point_t frameMax = getMax(frame);
-    min.x = std::min(min.x, frameMin.x);
-    min.y = std::min(min.y, frameMin.y);
-    max.x = std::max(max.x, frameMax.x);
-    max.y = std::max(max.y, frameMax.y);
+    total = joinFrames(total, shapes[i]->getFrameRect());
   }
-  return makeFrame(min, max);
+  return total;
+}
+
+yuzhakov::rectangle_t yuzhakov::getTotalFrame(const CompositeShape& shapes)
+{
+  rectangle_t total = shapes.first().getFrameRect();
+  for (size_t i = 1; i < shapes.size(); ++i)
+  {
+    total = joinFrames(total, shapes.get(i).getFrameRect());
+  }
+  return total;
 }
 
 void yuzhakov::scaleAt(Shape& shape, const point_t& point, const double ratio)
@@ -58,6 +98,15 @@ void yuzhakov::scaleAll(Shape* const* shapes, const size_t count, const point_t&
   }
 }
 
+void yuzhakov::scaleAll(CompositeShape& shapes, const point_t& point, const double ratio)
+{
+  checkRatio(ratio);
+  for (size_t i = 0; i < shapes.size(); ++i)
+  {
+    scaleAt(shapes.get(i), point, ratio);
+  }
+}
+
 std::ostream& yuzhakov::printFrame(std::ostream& out, const rectangle_t& frame)
 {
   const point_t min = getMin(frame);
@@ -68,16 +117,22 @@ std::ostream& yuzhakov::printFrame(std::ostream& out, const rectangle_t& frame)
 
 std::ostream& yuzhakov::printShapes(std::ostream& out, const Shape* const* shapes, const size_t count)
 {
-  const int precision = 1;
-  out << std::fixed << std::setprecision(precision);
+  setPrecision(out);
   for (size_t i = 0; i < count; ++i)
   {
-    out << shapes[i]->getArea() << ' ';
-    printFrame(out, shapes[i]->getFrameRect());
-    out << '\n';
+    printLine(out, shapes[i]->getArea(), shapes[i]->getFrameRect());
   }
-  out << getTotalArea(shapes, count) << ' ';
-  printFrame(out, getTotalFrame(shapes, count));
-  out << '\n';
+  printLine(out, getTotalArea(shapes, count), getTotalFrame(shapes, count));
+  return out;
+}
+
+std::ostream& yuzhakov::printShapes(std::ostream& out, const CompositeShape& shapes)
+{
+  setPrecision(out);
+  for (size_t i = 0; i < shapes.size(); ++i)
+  {
+    printLine(out, shapes.get(i).getArea(), shapes.get(i).getFrameRect());
+  }
+  printLine(out, getTotalArea(shapes), getTotalFrame(shapes));
   return out;
 }

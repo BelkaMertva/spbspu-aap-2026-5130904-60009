@@ -40,9 +40,9 @@ yuzhakov::Complexquad::Complexquad(const point_t& a, const point_t& b, const poi
 double yuzhakov::Complexquad::getArea() const
 {
   const point_t center = getCenter();
-  const double area1 = getTriangleArea(center, b_, c_);
-  const double area2 = getTriangleArea(center, d_, a_);
-  return area1 + area2;
+  const double firstArea = getTriangleArea(center, b_, c_);
+  const double secondArea = getTriangleArea(center, d_, a_);
+  return firstArea + secondArea;
 }
 
 yuzhakov::rectangle_t yuzhakov::Complexquad::getFrameRect() const
@@ -79,4 +79,9 @@ void yuzhakov::Complexquad::scale(const double ratio)
 yuzhakov::point_t yuzhakov::Complexquad::getCenter() const
 {
   return getCrossing(a_, b_, c_, d_);
+}
+
+yuzhakov::Shape* yuzhakov::Complexquad::clone() const
+{
+  return new Complexquad(*this);
 }
