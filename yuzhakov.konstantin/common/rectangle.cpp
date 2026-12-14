@@ -43,3 +43,8 @@ void yuzhakov::Rectangle::scale(const double ratio)
   min_ = scalePoint(min_, center, ratio);
   max_ = scalePoint(max_, center, ratio);
 }
+
+yuzhakov::Shape* yuzhakov::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

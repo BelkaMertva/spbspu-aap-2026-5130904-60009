@@ -80,3 +80,8 @@ yuzhakov::point_t yuzhakov::Complexquad::getCenter() const
 {
   return getCrossing(a_, b_, c_, d_);
 }
+
+yuzhakov::Shape* yuzhakov::Complexquad::clone() const
+{
+  return new Complexquad(*this);
+}

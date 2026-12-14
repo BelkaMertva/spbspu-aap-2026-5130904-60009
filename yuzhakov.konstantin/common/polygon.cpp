@@ -1,7 +1,6 @@
 #include "polygon.hpp"
 #include <cmath>
 #include <stdexcept>
-#include <utility>
 #include "geometry.hpp"
 
 yuzhakov::Polygon::Polygon(const Polygon& other):
@@ -56,8 +55,11 @@ yuzhakov::Polygon& yuzhakov::Polygon::operator=(Polygon&& other) noexcept
 {
   if (this != &other)
   {
-    Polygon copy(std::move(other));
-    swap(copy);
+    delete[] points_;
+    points_ = other.points_;
+    size_ = other.size_;
+    other.points_ = nullptr;
+    other.size_ = 0;
   }
   return *this;
 }
@@ -96,6 +98,11 @@ void yuzhakov::Polygon::scale(const double ratio)
   }
 }
 
+yuzhakov::Shape* yuzhakov::Polygon::clone() const
+{
+  return new Polygon(*this);
+}
+
 double yuzhakov::Polygon::getSignedArea() const
 {
   const double half = 0.5;
@@ -113,18 +120,18 @@ yuzhakov::point_t yuzhakov::Polygon::getCenter() const
 {
   const double centroidFactor = 6.0;
   const point_t& origin = points_[0];
-  double sum_x = 0.0;
-  double sum_y = 0.0;
+  double sumX = 0.0;
+  double sumY = 0.0;
   for (size_t i = 0; i < size_; ++i)
   {
     const point_t& current = points_[i];
     const point_t& next = points_[(i + 1) % size_];
     const double product = cross(origin, current, next);
-    sum_x += ((current.x - origin.x) + (next.x - origin.x)) * product;
-    sum_y += ((current.y - origin.y) + (next.y - origin.y)) * product;
+    sumX += ((current.x - origin.x) + (next.x - origin.x)) * product;
+    sumY += ((current.y - origin.y) + (next.y - origin.y)) * product;
   }
   const double divisor = centroidFactor * getSignedArea();
-  return point_t{origin.x + (sum_x / divisor), origin.y + (sum_y / divisor)};
+  return point_t{origin.x + (sumX / divisor), origin.y + (sumY / divisor)};
 }
 
 void yuzhakov::Polygon::swap(Polygon& other) noexcept
