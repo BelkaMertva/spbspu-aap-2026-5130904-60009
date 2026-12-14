@@ -136,10 +136,10 @@ yuzhakov::point_t yuzhakov::Polygon::getCenter() const
 
 void yuzhakov::Polygon::swap(Polygon& other) noexcept
 {
-  point_t* const points = points_;
+  point_t* const ownPoints = points_;
   points_ = other.points_;
-  other.points_ = points;
-  const size_t size = size_;
+  other.points_ = ownPoints;
+  const size_t ownSize = size_;
   size_ = other.size_;
-  other.size_ = size;
+  other.size_ = ownSize;
 }

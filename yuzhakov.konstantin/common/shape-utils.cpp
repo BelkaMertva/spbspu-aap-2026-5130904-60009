@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <ostream>
 #include <stdexcept>
+#include "composite-shape.hpp"
 #include "geometry.hpp"
 
 namespace

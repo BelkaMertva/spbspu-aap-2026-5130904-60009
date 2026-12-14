@@ -67,26 +67,26 @@ void yuzhakov::CompositeShape::add(const size_t index, const Shape& shape)
   {
     throw std::out_of_range("CompositeShape: bad index");
   }
-  Shape** const shapes = new Shape*[size_ + 1];
+  Shape** const extendedShapes = new Shape*[size_ + 1];
   try
   {
-    shapes[index] = shape.clone();
+    extendedShapes[index] = shape.clone();
   }
   catch (...)
   {
-    delete[] shapes;
+    delete[] extendedShapes;
     throw;
   }
   for (size_t i = 0; i < index; ++i)
   {
-    shapes[i] = shapes_[i];
+    extendedShapes[i] = shapes_[i];
   }
   for (size_t i = index; i < size_; ++i)
   {
-    shapes[i + 1] = shapes_[i];
+    extendedShapes[i + 1] = shapes_[i];
   }
   delete[] shapes_;
-  shapes_ = shapes;
+  shapes_ = extendedShapes;
   ++size_;
 }
 
@@ -188,10 +188,10 @@ void yuzhakov::CompositeShape::checkIndex(const size_t index) const
 
 void yuzhakov::CompositeShape::swap(CompositeShape& other) noexcept
 {
-  Shape** const shapes = shapes_;
+  Shape** const ownShapes = shapes_;
   shapes_ = other.shapes_;
-  other.shapes_ = shapes;
-  const size_t size = size_;
+  other.shapes_ = ownShapes;
+  const size_t ownSize = size_;
   size_ = other.size_;
-  other.size_ = size;
+  other.size_ = ownSize;
 }

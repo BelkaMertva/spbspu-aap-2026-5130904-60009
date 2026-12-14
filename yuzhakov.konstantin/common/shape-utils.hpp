@@ -3,11 +3,11 @@
 
 #include <cstddef>
 #include <iosfwd>
-#include "composite-shape.hpp"
 #include "shape.hpp"
 
 namespace yuzhakov
 {
+  class CompositeShape;
   double getTotalArea(const Shape* const* shapes, size_t count);
   double getTotalArea(const CompositeShape& shapes);
   rectangle_t getTotalFrame(const Shape* const* shapes, size_t count);
