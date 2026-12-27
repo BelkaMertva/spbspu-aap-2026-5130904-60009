@@ -81,6 +81,18 @@ namespace stamboliyski
     output << equalcolumn(rows, cols, p) << "\n";
     output.close();
   }
+  void processMatrix(int *const matrix, std::ifstream &input, const char *const outputpath, size_t rows, size_t cols)
+  {
+    fillmatrix(matrix, input, rows, cols);
+    input.close();
+
+    std::ofstream output(outputpath);
+    if (!output.is_open())
+    {
+      throw std::runtime_error("Output did not open");
+    }
+    outputToFileAndClose(rows, cols, matrix, output);
+  }
 }
 
 int main(int argc, char **argv)
@@ -95,7 +107,7 @@ int main(int argc, char **argv)
   if (argc != argc_check_value)
   {
     std::cerr << "Invalid number of arguments\n";
-    return 1;
+    return error_ret_one;
   }
   size_t rows = 0;
   size_t cols = 0;
@@ -134,60 +146,50 @@ int main(int argc, char **argv)
   {
     if (rows * cols > matrix_size)
     {
-      std::cerr << "Invalid input into matrix size or mode";
+      std::cerr << "Invalid input into matrix size or mode\n";
       return error_ret_one;
     }
     int matrix[matrix_size];
     try
     {
-      stamboliyski::fillmatrix(matrix, input, rows, cols);
+      stamboliyski::processMatrix(matrix, input, outputpath, rows, cols);
     }
     catch (const std::invalid_argument &e)
     {
-      std::cerr << "Invalid input into matrix";
+      std::cerr << "Invalid arg" << "\n";
       return error_ret_one;
     }
-    input.close();
-    std::ofstream output(outputpath);
-    if (!output.is_open())
+    catch (const std::runtime_error &e)
     {
-      std::cerr << "Output did not open";
+      std::cerr << "Error at output" << "\n";
       return error_ret_one;
     }
-    stamboliyski::outputToFileAndClose(rows, cols, matrix, output);
   }
-  if (mode[0] == check_char_val_two)
+  else if (mode[0] == check_char_val_two)
   {
     int *matrix = nullptr;
     try
     {
       matrix = new int[rows * cols]();
+      stamboliyski::processMatrix(matrix, input, outputpath, rows, cols);
     }
     catch (const std::bad_alloc &e)
     {
-      delete[] matrix;
-      std::cerr << "Bad alloc at matrix creation";
+      std::cerr << "Bad alloc at matrix creation\n";
       return error_ret_two;
-    }
-    try
-    {
-      stamboliyski::fillmatrix(matrix, input, rows, cols);
     }
     catch (const std::invalid_argument &e)
     {
       delete[] matrix;
-      std::cerr << "Invalid input into matrix";
-      return error_ret_two;
-    }
-    input.close();
-    std::ofstream output(outputpath);
-    if (!output.is_open())
-    {
-      delete[] matrix;
-      std::cerr << "Output did not open";
+      std::cerr << "Invalid argument" << "\n";
       return error_ret_one;
     }
-    stamboliyski::outputToFileAndClose(rows, cols, matrix, output);
+    catch (const std::runtime_error &e)
+    {
+      delete[] matrix;
+      std::cerr << "Error at output" << "\n";
+      return error_ret_one;
+    }
     delete[] matrix;
   }
   return error_ret_zero;
