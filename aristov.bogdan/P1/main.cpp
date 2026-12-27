@@ -5,17 +5,18 @@
 namespace aristov
 {
   constexpr int INVALID_INPUT = 1;
-  constexpr int NO_SECOND_MAX = 2;
-  constexpr int COUNTER_OVERFLOW = 3;
+  constexpr int CALCULATION_ERROR = 2;
 
   int run()
   {
     int x = 0;
 
+    bool invalid_input = false;
+    bool counter_overflow = false;
+
     if (!(std::cin >> x))
     {
-      std::cerr << "Invalid input\n";
-      return INVALID_INPUT;
+      invalid_input = true;
     }
 
     int max = 0;
@@ -26,7 +27,7 @@ namespace aristov
     bool has_value = false;
     bool has_second = false;
 
-    while (x != 0)
+    while (x != 0 && !invalid_input)
     {
       if (!has_value)
       {
@@ -40,11 +41,12 @@ namespace aristov
         {
           if (sign_changes == std::numeric_limits< std::size_t >::max())
           {
-            std::cerr << "Counter overflow\n";
-            return COUNTER_OVERFLOW;
+            counter_overflow = true;
           }
-
-          ++sign_changes;
+          else if (!counter_overflow)
+          {
+            ++sign_changes;
+          }
         }
 
         if (x > max)
@@ -64,19 +66,40 @@ namespace aristov
 
       if (!(std::cin >> x))
       {
-        std::cerr << "Invalid input\n";
-        return INVALID_INPUT;
+        invalid_input = true;
       }
+    }
+
+    if (invalid_input)
+    {
+      std::cerr << "Invalid input\n";
+      return INVALID_INPUT;
+    }
+
+    if (has_second)
+    {
+      std::cout << second << '\n';
+    }
+
+    if (!counter_overflow)
+    {
+      std::cout << sign_changes << '\n';
     }
 
     if (!has_second)
     {
       std::cerr << "Cannot calculate SUB-MAX\n";
-      return NO_SECOND_MAX;
     }
 
-    std::cout << second << '\n';
-    std::cout << sign_changes << '\n';
+    if (counter_overflow)
+    {
+      std::cerr << "Counter overflow\n";
+    }
+
+    if (!has_second || counter_overflow)
+    {
+      return CALCULATION_ERROR;
+    }
 
     return 0;
   }
