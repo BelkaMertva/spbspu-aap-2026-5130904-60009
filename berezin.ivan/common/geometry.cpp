@@ -1,5 +1,4 @@
 #include "geometry.hpp"
-#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -7,21 +6,19 @@ namespace berezin
 {
   namespace detail
   {
-    constexpr long double half = 0.5L;
-    constexpr double double_limit = std::numeric_limits< double >::max();
+    constexpr double half = 0.5;
+    constexpr double infinity = std::numeric_limits< double >::infinity();
 
-    bool fitsInDouble(long double value) noexcept;
+    static bool isFinite(double value) noexcept
+    {
+      return (value == value) && (value != infinity) && (value != -infinity);
+    }
   }
-}
-
-bool berezin::detail::fitsInDouble(long double value) noexcept
-{
-  return (value >= -double_limit) && (value <= double_limit);
 }
 
 void berezin::detail::checkPoint(const point_t& point)
 {
-  if (!fitsInDouble(point.x) || !fitsInDouble(point.y))
+  if (!isFinite(point.x) || !isFinite(point.y))
   {
     throw std::invalid_argument("point coordinates must be finite");
   }
@@ -29,7 +26,7 @@ void berezin::detail::checkPoint(const point_t& point)
 
 void berezin::detail::checkPositive(double value, const char* message)
 {
-  if (!((value > 0.0) && (value <= double_limit)))
+  if (!isFinite(value) || (value <= 0.0))
   {
     throw std::invalid_argument(message);
   }
@@ -40,43 +37,42 @@ void berezin::detail::checkScaleFactor(double factor)
   checkPositive(factor, "scale factor must be finite and positive");
 }
 
-double berezin::detail::convertToDouble(long double value)
+double berezin::detail::checkedFinite(double value)
 {
-  if (!fitsInDouble(value))
+  if (!isFinite(value))
   {
     throw std::range_error("geometry is outside the range of double");
   }
-  return static_cast< double >(value);
+  return value;
 }
 
-double berezin::detail::checkedPositiveDouble(long double value)
+double berezin::detail::checkedPositiveResult(double value)
 {
-  const double result = convertToDouble(value);
-  if (result <= 0.0)
+  if (!isFinite(value) || (value <= 0.0))
   {
     throw std::range_error("geometry requires a representable positive dimension or area");
   }
-  return result;
+  return value;
 }
 
 double berezin::detail::checkedPositiveProduct(double left, double right)
 {
-  return checkedPositiveDouble(static_cast< long double >(left) * right);
+  return checkedPositiveResult(left * right);
 }
 
-berezin::point_t berezin::detail::translate(const point_t& point, long double dx, long double dy)
+berezin::point_t berezin::detail::translate(const point_t& point, double dx, double dy)
 {
-  return {convertToDouble(point.x + dx), convertToDouble(point.y + dy)};
+  return {checkedFinite(point.x + dx), checkedFinite(point.y + dy)};
 }
 
 berezin::detail::bounds_t berezin::detail::checkedFrameBounds(const rectangle_t& frame)
 {
-  const long double half_width = frame.width * half;
-  const long double half_height = frame.height * half;
-  const long double left = frame.pos.x - half_width;
-  const long double right = frame.pos.x + half_width;
-  const long double bottom = frame.pos.y - half_height;
-  const long double top = frame.pos.y + half_height;
+  const double half_width = frame.width * half;
+  const double half_height = frame.height * half;
+  const double left = checkedFinite(frame.pos.x - half_width);
+  const double right = checkedFinite(frame.pos.x + half_width);
+  const double bottom = checkedFinite(frame.pos.y - half_height);
+  const double top = checkedFinite(frame.pos.y + half_height);
   if (!(left < right) || !(bottom < top))
   {
     throw std::range_error("frame dimensions lost precision");
@@ -84,20 +80,18 @@ berezin::detail::bounds_t berezin::detail::checkedFrameBounds(const rectangle_t&
   return {left, right, bottom, top};
 }
 
-void berezin::detail::extendBounds(bounds_t& bounds, long double x, long double y) noexcept
+void berezin::detail::extendBounds(bounds_t& bounds, double x, double y) noexcept
 {
-  bounds.left = std::min(bounds.left, x);
-  bounds.right = std::max(bounds.right, x);
-  bounds.bottom = std::min(bounds.bottom, y);
-  bounds.top = std::max(bounds.top, y);
+  bounds.left = (x < bounds.left) ? x : bounds.left;
+  bounds.right = (x > bounds.right) ? x : bounds.right;
+  bounds.bottom = (y < bounds.bottom) ? y : bounds.bottom;
+  bounds.top = (y > bounds.top) ? y : bounds.top;
 }
 
 berezin::rectangle_t berezin::detail::makeFrame(const bounds_t& bounds)
 {
-  const long double width = bounds.right - bounds.left;
-  const long double height = bounds.top - bounds.bottom;
-  const long double center_x = bounds.left * half + bounds.right * half;
-  const long double center_y = bounds.bottom * half + bounds.top * half;
-  const point_t center{convertToDouble(center_x), convertToDouble(center_y)};
-  return {checkedPositiveDouble(width), checkedPositiveDouble(height), center};
+  const double width = bounds.right - bounds.left;
+  const double height = bounds.top - bounds.bottom;
+  const point_t center{bounds.left * half + bounds.right * half, bounds.bottom * half + bounds.top * half};
+  return {checkedPositiveResult(width), checkedPositiveResult(height), center};
 }

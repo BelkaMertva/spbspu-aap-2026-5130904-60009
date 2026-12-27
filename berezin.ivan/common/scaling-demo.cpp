@@ -1,5 +1,4 @@
 #include "scaling-demo.hpp"
-#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstddef>
@@ -14,7 +13,7 @@
 namespace berezin
 {
   constexpr double identity_factor = 1.0;
-  constexpr long double frame_relative_tolerance = 1e-8L;
+  constexpr double frame_relative_tolerance = 1e-8;
   constexpr int output_precision = std::numeric_limits< double >::max_digits10;
   constexpr int success_code = 0;
   constexpr int invalid_input_code = 1;
@@ -74,17 +73,14 @@ namespace berezin
       return;
     }
 
-    const long double pivot_x = pivot.x;
-    const long double pivot_y = pivot.y;
+    const double shift_factor = identity_factor - factor;
     const point_t center = shape.getFrameRect().pos;
-    const long double target_x = pivot_x + factor * (center.x - pivot_x);
-    const long double target_y = pivot_y + factor * (center.y - pivot_y);
+    const double target_x = std::fma(factor, center.x, shift_factor * pivot.x);
+    const double target_y = std::fma(factor, center.y, shift_factor * pivot.y);
     shape.scale(factor);
 
     const point_t scaled_center = shape.getFrameRect().pos;
-    const double dx = detail::convertToDouble(target_x - scaled_center.x);
-    const double dy = detail::convertToDouble(target_y - scaled_center.y);
-    shape.move(dx, dy);
+    shape.move(target_x - scaled_center.x, target_y - scaled_center.y);
   }
 
   static void scaleShapesAroundPoint(const shape_array_t& shapes, const point_t& pivot, double factor)
@@ -97,7 +93,7 @@ namespace berezin
 
   static void checkScaledExtent(double before, double after, double factor)
   {
-    const long double expected = static_cast< long double >(before) * factor;
+    const double expected = before * factor;
     if (!(std::abs(after - expected) <= expected * frame_relative_tolerance))
     {
       throw std::range_error("combined frame dimensions lost precision");
@@ -109,22 +105,18 @@ namespace berezin
     report_t report{};
     report.figures[0] = {shapes[0]->getArea(), shapes[0]->getFrameRect()};
     detail::bounds_t bounds = detail::checkedFrameBounds(report.figures[0].frame);
-    long double total_area = report.figures[0].area;
-
+    double total_area = report.figures[0].area;
     for (std::size_t i = 1; i < shape_count; i++)
     {
       const Shape* const shape = shapes[i];
       const shape_measurements_t measurements{shape->getArea(), shape->getFrameRect()};
       report.figures[i] = measurements;
       const detail::bounds_t frame_bounds = detail::checkedFrameBounds(measurements.frame);
-      bounds.left = std::min(bounds.left, frame_bounds.left);
-      bounds.right = std::max(bounds.right, frame_bounds.right);
-      bounds.bottom = std::min(bounds.bottom, frame_bounds.bottom);
-      bounds.top = std::max(bounds.top, frame_bounds.top);
+      detail::extendBounds(bounds, frame_bounds.left, frame_bounds.bottom);
+      detail::extendBounds(bounds, frame_bounds.right, frame_bounds.top);
       total_area += measurements.area;
     }
-
-    report.total = {detail::checkedPositiveDouble(total_area), detail::makeFrame(bounds)};
+    report.total = {detail::checkedPositiveResult(total_area), detail::makeFrame(bounds)};
     return report;
   }
 
