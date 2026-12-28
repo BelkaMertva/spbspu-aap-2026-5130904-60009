@@ -45,6 +45,11 @@ berezin::Triangle::Triangle(const point_t& first, const point_t& second, const p
   getFrameRect();
 }
 
+berezin::Shape* berezin::Triangle::clone() const
+{
+  return new Triangle(*this);
+}
+
 double berezin::Triangle::getArea() const noexcept
 {
   const double first_x = second_.x - first_.x;
